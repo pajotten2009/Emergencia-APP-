@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PANIC PANEL</title>
+    <style>
+        :root { --red: #ff3b30; --blue: #007aff; --dark: #121212; }
+        body { 
+            background-color: var(--dark); 
+            color: white; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: flex; flex-direction: column; height: 100vh; margin: 0; padding: 20px; box-sizing: border-box;
+        }
+        .header { text-align: center; flex: 0.5; display: flex; flex-direction: column; justify-content: center; }
+        h1 { margin: 0; font-size: 1.2rem; color: #666; text-transform: uppercase; letter-spacing: 2px; }
+        
+        .btn-container { flex: 2; display: flex; flex-direction: column; gap: 20px; justify-content: center; }
+        
+        .btn {
+            width: 100%; height: 40%; border: none; border-radius: 20px;
+            font-size: 1.8rem; font-weight: 800; color: white; cursor: pointer;
+            transition: transform 0.1s, brightness 0.2s;
+            display: flex; align-items: center; justify-content: center; text-align: center;
+            text-decoration: none;
+        }
+        .btn:active { transform: scale(0.98); filter: brightness(1.2); }
+        
+        .emergency { background: var(--red); box-shadow: 0 0 30px rgba(255, 59, 48, 0.4); }
+        .contact { background: var(--blue); box-shadow: 0 0 30px rgba(0, 122, 255, 0.4); }
+        
+        #status { flex: 0.5; font-family: monospace; font-size: 0.8rem; color: #444; overflow: hidden; padding-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Protocolo de Auxilio</h1>
+    </div>
+
+    <div class="btn-container">
+        <a href="tel:112" class="btn emergency" onclick="trackLocation()">
+            112 <br> EMERGENCIAS
+        </a>
+
+        <a href="tel:696020181" class="btn contact" onclick="trackLocation()">
+            LLAMAR A <br> 696020181
+        </a>
+    </div>
+
+    <div id="status">SISTEMA LISTO: Esperando pulsación...</div>
+
+    <script>
+        function trackLocation() {
+            const statusDiv = document.getElementById('status');
+            
+            if ("geolocation" in navigator) {
+                statusDiv.innerText = "ACTIVANDO GPS...";
+                
+                navigator.geolocation.getCurrentPosition((position) => {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    const accuracy = position.coords.accuracy;
+                    const timestamp = new Date().toLocaleTimeString();
+                    
+                    const msg = `[${timestamp}] Lat: ${lat} | Lon: ${lon} | Margen: ${accuracy}m`;
+                    statusDiv.innerText = msg;
+
+                    // SECRETO PRO: Si quieres que alguien reciba esto de verdad,
+                    // aquí deberías meter un fetch a una URL de webhook de Telegram o WhatsApp.
+                    console.log("COORDENADAS CAPTURADAS:", msg);
+                    
+                }, (error) => {
+                    statusDiv.innerText = "ERROR: GPS denegado o sin señal.";
+                }, {
+                    enableHighAccuracy: true
+                });
+            }
+        }
+    </script>
+</body>
+</html>
